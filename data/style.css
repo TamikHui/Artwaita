@@ -1,0 +1,17 @@
+/* Artwaita */
+
+/* A GridView paints the "view" background, which would show as a darker column behind the centred cards. */
+gridview.artwork-grid {
+  background: none;
+}
+
+.artwork-thumb {
+  background-color: alpha(currentColor, 0.07);
+}
+
+/* Full-screen viewer */
+
+.artwork-viewer {
+  background-color: black;
+  color: white;
+}

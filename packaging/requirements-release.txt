@@ -1,0 +1,8 @@
+# What the release archive carries, pinned. Installed with --no-deps: huggingface_hub, which `tokenizers` lists,
+# is only used to download tokenizers by name, and the app loads its own file.
+numpy==2.5.4
+onnxruntime==1.32.0
+tokenizers==1.0.1
+flatbuffers==25.12.19
+protobuf==7.36.2
+packaging==26.3

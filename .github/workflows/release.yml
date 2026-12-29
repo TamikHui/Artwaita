@@ -1,0 +1,76 @@
+# Pushing a tag vX.Y.Z builds the release archives and FlatPark's package directory, and publishes a release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag matches the version in meson.build
+        run: |
+          grep -qF "version: '${GITHUB_REF_NAME#v}'" meson.build
+
+      - name: The screenshots named in the metainfo file are there
+        run: |
+          for f in gallery work; do
+            test -s "data/screenshots/$f.png" || { echo "::error::add data/screenshots/$f.png"; exit 1; }
+          done
+
+      - name: Install Flatpak and the GNOME 51 SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak
+          # Ubuntu 24.04 forbids the user namespaces that Flatpak's sandbox needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.gnome.Sdk//51 org.gnome.Platform//51
+
+      - name: Build the archive
+        run: |
+          flatpak run --user --share=network --filesystem="$PWD" --command=bash \
+            org.gnome.Sdk//51 "$PWD/packaging/build-release.sh"
+
+      - name: Import on the runtime
+        run: |
+          flatpak run --user --filesystem="$PWD" --command=bash \
+            org.gnome.Platform//51 "$PWD/packaging/smoke-test.sh"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.runner }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 packaging/make_flatpark.py --dist dist --out out
+          tar --owner=0 --group=0 -C out -czf dist/flatpark-package.tar.gz .
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --latest \
+            --title "Artwaita ${GITHUB_REF_NAME#v}" --generate-notes

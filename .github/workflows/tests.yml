@@ -1,0 +1,57 @@
+# Runs the tests of the application on every push and pull request. The packages of search by description
+# (requirements-semantic.txt) and `onnx` (which only the tests use, to write a made-up model) are installed, so that
+# their tests run here instead of skipping themselves.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gi python3-venv gir1.2-gtk-4.0 gir1.2-adw-1 xvfb
+
+      - name: Install the Python packages
+        run: |
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --quiet -r requirements-semantic.txt onnx
+
+      - name: Unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          .venv/bin/python -W ignore::DeprecationWarning -m unittest -v \
+            tests.test_core tests.test_snapshot tests.test_sync tests.test_modelstore \
+            tests.test_semantic tests.test_semantic_service tests.test_builders
+
+      # Window tests need a display. They block the merge like the others. One of them (the narrow window) used to
+      # fail now and then because a window under Xvfb is not always resized at the first request; it asks again now,
+      # and the step is tried a second time before it is called red, so that a real regression is still caught.
+      - name: Window tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          xvfb-run -a .venv/bin/python -W ignore::DeprecationWarning tests/test_ui.py \
+            || xvfb-run -a .venv/bin/python -W ignore::DeprecationWarning tests/test_ui.py
+
+      # The tests above run from the source tree; this one installs the program the way a package does and imports it
+      # from there, which also covers what meson.build installs besides the modules (icons, data, generated config).
+      - name: Install with Meson and import
+        run: |
+          sudo apt-get install -y --no-install-recommends meson ninja-build
+          meson setup build --prefix="$PWD/build/install"
+          meson install -C build
+          PYTHONPATH="$PWD/build/install/share/artwaita" .venv/bin/python -c "import artwaita.main"

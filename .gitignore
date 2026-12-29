@@ -1,0 +1,11 @@
+build/
+build-dir/
+.flatpak-builder/
+__pycache__/
+*.pyc
+repo/
+.venv/
+dist/
+.release.*
+.smoke.*
+out/

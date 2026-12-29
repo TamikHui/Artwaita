@@ -1,0 +1,108 @@
+# Builds the catalog snapshot of each museum and publishes it as assets of the release tagged `catalog-snapshot`,
+# where the app looks for it (data.SNAPSHOT_URL; the other museums' manifests lie beside the AIC's).
+#
+# The AIC and Cleveland are read whole, once a week. The Met and the Rijksmuseum are too big for one run: a run
+# goes on where the last one stopped (the state is an asset of the same release), every day until the first pass is
+# complete. After that the builder itself waits six days between passes, and asks only for what changed.
+name: Catalog snapshot
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays: every museum
+    - cron: "47 1 * * 0,2-6" # other days: the two that are crawled
+  workflow_dispatch:
+
+permissions:
+  contents: write # to create the release and upload its assets
+
+jobs:
+  snapshot:
+    # Scheduled runs belong to the project's repository; a fork keeps them out by changing the owner below.
+    if: github.repository_owner == 'TamikHui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false # one museum being down does not stop the others
+      matrix:
+        museum: ${{ fromJSON(github.event.schedule == '47 1 * * 0,2-6' && '["met","rijks"]' || '["aic","cma","met","rijks"]') }}
+    concurrency: catalog-snapshot-${{ matrix.museum }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MUSEUM: ${{ matrix.museum }}
+      MANIFEST: ${{ matrix.museum == 'aic' && 'manifest.json' || format('manifest-{0}.json', matrix.museum) }}
+      CRAWLED: ${{ matrix.museum == 'met' || matrix.museum == 'rijks' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make sure there is a release
+        run: |
+          # The jobs of the matrix run side by side: if another one creates it first, that is fine too.
+          gh release view catalog-snapshot >/dev/null 2>&1 || gh release create catalog-snapshot \
+            --title "Catalog snapshot" --latest=false \
+            --notes "The catalog as the app downloads it. Rebuilt by the snapshot workflow; not a release of the app. Data: Art Institute of Chicago, The Cleveland Museum of Art, The Metropolitan Museum of Art, Rijksmuseum." \
+            || gh release view catalog-snapshot >/dev/null
+
+      - name: Fetch what is published and where the crawl stands
+        id: fetch
+        run: |
+          mkdir -p before state out
+          assets=$(gh release view catalog-snapshot --json assets --jq '.assets[].name')
+          # The manifest that is about to be replaced: the file it names is still wanted by whoever has just read it.
+          gh release download catalog-snapshot --pattern "$MANIFEST" --dir before || true
+          # A state that exists must arrive: starting over would throw away days of requests.
+          if grep -qx "state-$MUSEUM.jsonl.gz" <<<"$assets"; then
+            gh release download catalog-snapshot --pattern "state-$MUSEUM.jsonl.gz" --dir state
+          fi
+
+      - name: Build the snapshot
+        run: |
+          case "$MUSEUM" in
+            aic)
+              curl -fsSL --retry 3 --retry-delay 20 -o dump.tar.bz2 https://artic-api-data.s3.amazonaws.com/artic-api-data.tar.bz2
+              python3 tools/sources/aic.py dump.tar.bz2 out
+              ;;
+            cma) python3 tools/sources/cma.py out --previous "before/$MANIFEST" ;;
+            *) python3 "tools/sources/$MUSEUM.py" out --state "state/state-$MUSEUM.jsonl.gz" --previous "before/$MANIFEST" --minutes 300 ;;
+          esac
+
+      # Also after a failed build: the builders save what they have before they give up.
+      - name: Keep the state of the crawl
+        if: always() && env.CRAWLED == 'true' && steps.fetch.outcome == 'success' # never put half a download back
+        run: |
+          if [ -f "state/state-$MUSEUM.jsonl.gz" ]; then
+            gh release upload catalog-snapshot "state/state-$MUSEUM.jsonl.gz" --clobber
+          fi
+
+      # A second copy: --clobber removes the old asset before the new one is there.
+      - name: Keep a copy of the state
+        if: always() && env.CRAWLED == 'true' && steps.fetch.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: state-${{ matrix.museum }}
+          path: state/
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Publish
+        run: |
+          if [ ! -f "out/$MANIFEST" ]; then
+            echo "Nothing to publish yet."
+            exit 0
+          fi
+          new=$(python3 -c "import json, os; print(json.load(open('out/' + os.environ['MANIFEST']))['file'])")
+          # The data file first, then the manifest that points to it: a client never sees a manifest without its file.
+          gh release upload catalog-snapshot "out/$new" --clobber
+          gh release upload catalog-snapshot "out/$MANIFEST" --clobber
+          # Old data files of this museum go, but not the one that the replaced manifest named, nor anything younger
+          # than three days: an app that read the old manifest a moment ago is on its way to that file (see the tool).
+          gh release view catalog-snapshot --json assets \
+            | python3 tools/prune_snapshot_assets.py --new "out/$MANIFEST" --before "before/$MANIFEST" \
+            | while read -r old; do gh release delete-asset catalog-snapshot "$old" --yes || true; done
+
+      # The app cannot use a broken snapshot (for the AIC it falls back to the API, silently: about 1,300 requests for
+      # every new user). So what was published is read back with the app's own code. A red run here means: fix it now.
+      - name: Check that the app can read what was published
+        run: |
+          if [ -f "out/$MANIFEST" ]; then
+            python3 tools/check_snapshot_url.py --repository "$GITHUB_REPOSITORY" --museum "$MUSEUM"
+          fi

@@ -1,0 +1,2 @@
+option('validate_metainfo', type: 'boolean', value: false,
+  description: 'Run appstreamcli on the metainfo file (needs a homepage URL and screenshots to pass)')

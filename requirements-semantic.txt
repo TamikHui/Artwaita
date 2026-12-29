@@ -1,0 +1,6 @@
+# Packages for search by description (src/artwaita/embedding.py, vectorindex.py). Optional: without them the feature is
+# not mentioned anywhere in the application. Tested with Python 3.12.3, numpy 2.5.4, onnxruntime 1.31.0 and
+# tokenizers 0.22.1 as well as 1.0.0 (the interface of the library changed between them; only what both have is used).
+numpy>=1.26
+onnxruntime>=1.18
+tokenizers>=0.20

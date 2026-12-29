@@ -1,0 +1,41 @@
+# Checks the model of search by description against the sizes and SHA-256 sums written in src/artwaita/embedding.py,
+# and runs the real model once (tools/semantic_check.py). The numbers in the code were copied from Hugging Face; this is
+# the only place where the files themselves are measured. It downloads about 350 MB, so it runs once a week, when the
+# files that describe the model change, and on request.
+name: Model pins
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  pull_request:
+    paths:
+      - "src/artwaita/embedding.py"
+      - "tools/pin_model.py"
+      - "tools/semantic_check.py"
+      - "requirements-semantic.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    # Scheduled runs belong to the project's repository; a fork keeps them out by changing the owner below.
+    if: github.repository_owner == 'TamikHui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gi python3-venv
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --quiet -r requirements-semantic.txt
+
+      - name: The sizes and checksums in the code against the files
+        run: .venv/bin/python tools/pin_model.py
+
+      - name: The real model ranks and how fast it is
+        run: .venv/bin/python tools/semantic_check.py

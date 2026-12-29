@@ -1,0 +1,36 @@
+# Reads the published catalog snapshot back, with the app's own code, whenever its address in the app changes
+# and once a week. Without a snapshot every new user would fall back to the museum's API (about 1,300 requests
+# each), and nothing in the app would say so. Does not publish anything.
+name: Snapshot address
+
+on:
+  push:
+    paths:
+      - src/artwaita/data.py
+      - src/artwaita/snapshot.py
+      - tools/check_snapshot_url.py
+  schedule:
+    - cron: "43 6 * * 3" # Wednesdays: two days after the snapshot is rebuilt, so a failed Monday run shows up
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Scheduled runs belong to the project's repository; a fork keeps them out by changing the owner below.
+    if: github.repository_owner == 'TamikHui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the app can read the published snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A first push comes before the first snapshot; the weekly run still fails if there is none.
+          if [ "$GITHUB_EVENT_NAME" = push ] && ! gh release view catalog-snapshot >/dev/null 2>&1; then
+            echo "No snapshot published yet."
+            exit 0
+          fi
+          python3 tools/check_snapshot_url.py --repository "$GITHUB_REPOSITORY"

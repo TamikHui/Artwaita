@@ -1,0 +1,45 @@
+{
+  "app-id": "io.github.tamikhui.Artwaita",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "separate-locales": false,
+  "sdk": "org.gnome.Sdk",
+  "command": "artwaita",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri"
+  ],
+  "modules": [
+    {
+      "name": "python3-semantic",
+      "buildsystem": "simple",
+      "build-options": {
+        "build-args": [
+          "--share=network"
+        ]
+      },
+      "build-commands": [
+        "pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} -r requirements-semantic.txt"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "path": "requirements-semantic.txt"
+        }
+      ]
+    },
+    {
+      "name": "artwaita",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "dir",
+          "path": "."
+        }
+      ]
+    }
+  ]
+}

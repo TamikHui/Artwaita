@@ -1,0 +1,19 @@
+id: io.github.tamikhui.Artwaita
+name: Artwaita
+summary: Browse museum art collections, even offline
+website: https://github.com/TamikHui/artwaita
+source_url: https://github.com/TamikHui/artwaita
+build:
+  manifest: io.github.tamikhui.Artwaita.yml
+  branch: stable
+  mode: extra-data
+  arches: [x86_64, aarch64]
+catalog:
+  category: Graphics
+  tags: [art, museum, gallery, painting, offline]
+  upstream_approved: true
+update:
+  command: ./resolve-update.sh
+policy:
+  proprietary: false
+  dangerous_permissions: []
