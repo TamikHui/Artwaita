@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 import unittest
+import uuid
 import urllib.error
 from unittest import mock
 
@@ -151,8 +152,7 @@ class WindowTest(unittest.TestCase):
         self.fetch = self._no_network
         self.sync = CatalogSync(self.db, interval_ms=0, retry_delays=(0.05,), fetch=lambda url: self.fetch(url))
         self.app = Adw.Application(
-            application_id="io.github.tamikhui.Test",
-            flags=Gio.ApplicationFlags.NON_UNIQUE,
+            application_id=f"io.github.tamikhui.Test.t{uuid.uuid4().hex}",
         )
         self.app.register(None)
         self.win = ArtwaitaWindow(self.app, self.db, self.favorites, self.loader, self.sync, self.settings)
