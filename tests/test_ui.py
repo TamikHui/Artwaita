@@ -116,6 +116,11 @@ def any_size(test):
     return run
 
 
+def unique_app_id():
+    """An ID no other test has used: GTK keeps an application's D-Bus object until the object itself is freed."""
+    return f"io.github.tamikhui.Test.t{uuid.uuid4().hex}"
+
+
 class WindowTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -152,7 +157,7 @@ class WindowTest(unittest.TestCase):
         self.fetch = self._no_network
         self.sync = CatalogSync(self.db, interval_ms=0, retry_delays=(0.05,), fetch=lambda url: self.fetch(url))
         self.app = Adw.Application(
-            application_id=f"io.github.tamikhui.Test.t{uuid.uuid4().hex}",
+            application_id=unique_app_id(),
         )
         self.app.register(None)
         self.win = ArtwaitaWindow(self.app, self.db, self.favorites, self.loader, self.sync, self.settings)
@@ -161,7 +166,6 @@ class WindowTest(unittest.TestCase):
 
     def tearDown(self):
         self.win.destroy()
-        self.app.unregister()
         self.sync.stop()
         self.loader.close()
         self.db.close()
@@ -1035,7 +1039,8 @@ class WindowTest(unittest.TestCase):
         )
         for exc, expected in cases:
             with self.subTest(error=type(exc).__name__), mock.patch.object(main, "Catalog", side_effect=exc):
-                app = main.ArtwaitaApplication(settings=self.settings, favorites=self.favorites, sync=self.sync)
+                with mock.patch.object(main, "APP_ID", unique_app_id()):
+                    app = main.ArtwaitaApplication(settings=self.settings, favorites=self.favorites, sync=self.sync)
                 app.register(None)  # do_startup: no services are made, and nothing is raised
                 try:
                     self.assertIs(app._fatal, exc)
@@ -1143,9 +1148,10 @@ class WindowTest(unittest.TestCase):
             port.destroy()
 
     def test_changing_the_language_in_the_app_reopens_the_window_on_the_same_page(self):
-        from artwaita.main import ArtwaitaApplication
+        from artwaita import main
 
-        app = ArtwaitaApplication()
+        with mock.patch.object(main, "APP_ID", unique_app_id()):
+            app = main.ArtwaitaApplication()
         app.register(None)
         try:
             app.activate()
@@ -1174,9 +1180,10 @@ class WindowTest(unittest.TestCase):
             app._on_shutdown()
 
     def test_changing_the_language_keeps_the_open_work_and_the_preferences_dialog(self):
-        from artwaita.main import ArtwaitaApplication
+        from artwaita import main
 
-        app = ArtwaitaApplication()
+        with mock.patch.object(main, "APP_ID", unique_app_id()):
+            app = main.ArtwaitaApplication()
         app.register(None)
         try:
             app.activate()
