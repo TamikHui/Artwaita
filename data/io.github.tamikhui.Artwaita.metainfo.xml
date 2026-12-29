@@ -46,11 +46,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>The gallery</caption>
-      <image>https://raw.githubusercontent.com/TamikHui/artwaita/main/data/screenshots/gallery.png</image>
+      <image>https://raw.githubusercontent.com/TamikHui/Artwaita/main/data/screenshots/gallery.png</image>
     </screenshot>
     <screenshot>
-      <caption>The page of a work</caption>
-      <image>https://raw.githubusercontent.com/TamikHui/artwaita/main/data/screenshots/work.png</image>
+      <caption>Favorites</caption>
+      <image>https://raw.githubusercontent.com/TamikHui/Artwaita/main/data/screenshots/favorites.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Preferences</caption>
+      <image>https://raw.githubusercontent.com/TamikHui/Artwaita/main/data/screenshots/preferences.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>

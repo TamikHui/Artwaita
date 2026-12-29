@@ -291,7 +291,7 @@ The three on search by description need `numpy`, `onnxruntime` and `tokenizers` 
 ## Releasing
 
 1. Set the version in `meson.build` and add a `<release>` with that version and date to the metainfo file.
-   Put `gallery.png` and `work.png` into `data/screenshots/`.
+   Put `gallery.png`, `favorites.png` and `preferences.png` into `data/screenshots/`.
 2. Push a tag `vX.Y.Z`. `.github/workflows/release.yml` builds `artwaita-X.Y.Z-linux-<arch>.tar.gz` for x86_64
    and aarch64 inside the GNOME 51 SDK (`packaging/build-release.sh`), checks that it imports on the GNOME 51
    runtime, and publishes a GitHub release.
