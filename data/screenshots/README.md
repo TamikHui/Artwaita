@@ -1,6 +1,10 @@
-Two PNG screenshots of the running app, named in the metainfo file:
+# Screenshots
 
-* `gallery.png`: the main window with pictures loaded
-* `work.png`: the page of one work
+Three screenshots of the running app, referenced by the AppStream metainfo file:
 
-Take only the app's window, without panels or other windows. The release workflow refuses a tag without them.
+* `gallery.png`: the main gallery with works loaded.
+* `favorites.png`: the Favorites view.
+* `preferences.png`: the Preferences window, including description search and collection settings.
+
+Take each screenshot from the app window only, without desktop panels or other windows.
+The release workflow checks that all three files are present before publishing a tag.

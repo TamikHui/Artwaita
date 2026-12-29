@@ -25,7 +25,7 @@ jobs:
 
       - name: The screenshots named in the metainfo file are there
         run: |
-          for f in gallery work; do
+          for f in gallery favorites preferences; do
             test -s "data/screenshots/$f.png" || { echo "::error::add data/screenshots/$f.png"; exit 1; }
           done
 
