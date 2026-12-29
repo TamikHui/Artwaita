@@ -150,7 +150,10 @@ class WindowTest(unittest.TestCase):
         self.loader = ImageLoader(os.path.join(self.tmp.name, "cache"))
         self.fetch = self._no_network
         self.sync = CatalogSync(self.db, interval_ms=0, retry_delays=(0.05,), fetch=lambda url: self.fetch(url))
-        self.app = Adw.Application(application_id="io.github.tamikhui.Test")
+        self.app = Adw.Application(
+            application_id="io.github.tamikhui.Test",
+            flags=Gio.ApplicationFlags.NON_UNIQUE,
+        )
         self.app.register(None)
         self.win = ArtwaitaWindow(self.app, self.db, self.favorites, self.loader, self.sync, self.settings)
         self.win.present()
