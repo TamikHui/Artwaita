@@ -158,6 +158,7 @@ class WindowTest(unittest.TestCase):
 
     def tearDown(self):
         self.win.destroy()
+        self.app.unregister()
         self.sync.stop()
         self.loader.close()
         self.db.close()
