@@ -33,7 +33,6 @@ def main() -> None:
     data_dir = ROOT / "data"
     shutil.copy(data_dir / f"{APP_ID}.desktop", out)
     shutil.copy(data_dir / f"icons/hicolor/512x512/apps/{APP_ID}.png", out)
-    shutil.copy(data_dir / f"icons/hicolor/symbolic/apps/{APP_ID}-symbolic.svg", out)
     metainfo = (data_dir / f"{APP_ID}.metainfo.xml").read_text()
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     metainfo = re.sub(rf'(<release version="{re.escape(version)}" date=")[^"]+', rf"\g<1>{today}", metainfo)

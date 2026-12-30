@@ -9,8 +9,6 @@ foreach size : ['32x32', '48x48', '64x64', '128x128', '256x256', '512x512']
   install_data('icons/hicolor/@0@/apps/@1@.png'.format(size, app_id),
     install_dir: get_option('datadir') / 'icons/hicolor' / size / 'apps')
 endforeach
-install_data('icons/hicolor/symbolic/apps/@0@-symbolic.svg'.format(app_id),
-  install_dir: get_option('datadir') / 'icons/hicolor/symbolic/apps')
 
 desktop_file_validate = find_program('desktop-file-validate', required: false)
 if desktop_file_validate.found()
