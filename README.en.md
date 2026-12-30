@@ -5,7 +5,7 @@
 <h1 align="center">Artwaita</h1>
 
 <p align="center">
-  <strong>Explore the Art Institute of Chicago collection — even offline.</strong>
+  <strong>Explore museum art collections — even offline.</strong>
 </p>
 
 <p align="center">
