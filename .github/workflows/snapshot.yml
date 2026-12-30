@@ -16,7 +16,27 @@ permissions:
   contents: write # to create the release and upload its assets
 
 jobs:
+  ensure-release:
+    # Do this exactly once, before the museum matrix starts. The concurrency group also serializes
+    # this check across overlapping workflow runs, so two runs cannot create the same release at once.
+    if: github.repository_owner == 'TamikHui'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: catalog-snapshot-release-bootstrap
+      cancel-in-progress: false
+    steps:
+      - name: Make sure there is a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view catalog-snapshot >/dev/null 2>&1; then
+            gh release create catalog-snapshot \
+              --title "Catalog snapshot" --latest=false \
+              --notes "The catalog as the app downloads it. Rebuilt by the snapshot workflow; not a release of the app. Data: Art Institute of Chicago, The Cleveland Museum of Art, The Metropolitan Museum of Art, Rijksmuseum."
+          fi
+
   snapshot:
+    needs: ensure-release
     # Scheduled runs belong to the project's repository; a fork keeps them out by changing the owner below.
     if: github.repository_owner == 'TamikHui'
     runs-on: ubuntu-latest
@@ -33,14 +53,6 @@ jobs:
       CRAWLED: ${{ matrix.museum == 'met' || matrix.museum == 'rijks' }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Make sure there is a release
-        run: |
-          # The jobs of the matrix run side by side: if another one creates it first, that is fine too.
-          gh release view catalog-snapshot >/dev/null 2>&1 || gh release create catalog-snapshot \
-            --title "Catalog snapshot" --latest=false \
-            --notes "The catalog as the app downloads it. Rebuilt by the snapshot workflow; not a release of the app. Data: Art Institute of Chicago, The Cleveland Museum of Art, The Metropolitan Museum of Art, Rijksmuseum." \
-            || gh release view catalog-snapshot >/dev/null
 
       - name: Fetch what is published and where the crawl stands
         id: fetch
