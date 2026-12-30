@@ -115,7 +115,7 @@ jobs:
       - name: Build the installable Flatpak bundle
         run: |
           manifest="out/$APP_ID/$APP_ID.yml"
-          flatpak-builder --user --disable-rofiles-fuse --force-clean \
+          flatpak-builder --user --disable-rofiles-fuse --force-clean --default-branch=stable \
             --repo="$PWD/artwaita-repo" "$PWD/build-dir" "$manifest"
           flatpak build-bundle \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
@@ -175,7 +175,7 @@ jobs:
           existing_notes="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
           if ! grep -qF "## Install as Flatpak" <<< "$existing_notes"; then
             {
-              printf '%s\n\n' "$existing_notes"
+              printf '%s\\n\\n' "$existing_notes"
               cat <<EOF
           ## Install as Flatpak
 
