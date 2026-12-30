@@ -107,7 +107,8 @@ jobs:
       - name: Install Flatpak, flatpak-builder and the GNOME 51 runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          # librsvg2-common lets Flatpak validate SVG icons (tags up to v1.0.0 ship one).
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder librsvg2-common
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub org.gnome.Sdk//51 org.gnome.Platform//51
@@ -175,7 +176,7 @@ jobs:
           existing_notes="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
           if ! grep -qF "## Install as Flatpak" <<< "$existing_notes"; then
             {
-              printf '%s\\n\\n' "$existing_notes"
+              printf '%s\n\n' "$existing_notes"
               cat <<EOF
           ## Install as Flatpak
 
