@@ -19,7 +19,7 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.ru.md">Русский</a> ·
-  **Português (Brasil)**
+  <strong>Português (Brasil)</strong>
 </p>
 
 
