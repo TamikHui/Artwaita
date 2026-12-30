@@ -1,4 +1,14 @@
-# Artwaita
+<p align="center">
+  <img src="data/icons/hicolor/256x256/apps/io.github.tamikhui.Artwaita.png" alt="Artwaita application icon" width="160">
+</p>
+
+<h1 align="center">Artwaita</h1>
+
+<p align="center">
+  <a href="README.md">🇬🇧 English</a> ·
+  <a href="README.ru.md">🇷🇺 Русский</a> ·
+  <a href="README.pt-BR.md">🇧🇷 Português (Brasil)</a>
+</p>
 
 A native GNOME gallery of the whole collection of the Art Institute of Chicago (over 100,000 works with images).
 Built with GTK 4, libadwaita and Python (PyGObject), packaged as a Flatpak.
