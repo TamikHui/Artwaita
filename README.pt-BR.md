@@ -1,14 +1,27 @@
 <p align="center">
-  <img src="data/icons/hicolor/256x256/apps/io.github.tamikhui.Artwaita.png" alt="Ícone do aplicativo Artwaita" width="160">
+  <img src="data/icons/hicolor/512x512/apps/io.github.tamikhui.Artwaita.png" width="112" alt="Ícone do aplicativo Artwaita">
 </p>
 
 <h1 align="center">Artwaita</h1>
+
+<p align="center">
+  <strong>Explore a coleção do Art Institute of Chicago — mesmo offline.</strong>
+</p>
+
+<p align="center">
+  <a href="https://flatpark.org/apps/io.github.tamikhui.Artwaita/"><img src="https://img.shields.io/badge/Get%20it%20on-FlatPark-4a86cf?style=for-the-badge&logo=flatpak&logoColor=white" alt="Get it on FlatPark"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/TamikHui/Artwaita/actions/workflows/tests.yml"><img src="https://github.com/TamikHui/Artwaita/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+</p>
 
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.ru.md">Русский</a> ·
   <a href="README.pt-BR.md">Português (Brasil)</a>
 </p>
+
 
 Uma galeria nativa do GNOME com toda a coleção do Art Institute of Chicago — mais de 100.000 obras com imagens.
 
