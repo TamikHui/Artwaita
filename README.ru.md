@@ -5,9 +5,9 @@
 <h1 align="center">Artwaita</h1>
 
 <p align="center">
-  <a href="README.md">🇬🇧 English</a> ·
-  <a href="README.ru.md">🇷🇺 Русский</a> ·
-  <a href="README.pt-BR.md">🇧🇷 Português (Brasil)</a>
+  <a href="README.md">English</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a>
 </p>
 
 Нативная галерея GNOME со всей коллекцией Художественного института Чикаго (Art Institute of Chicago) — более 100 000 произведений с изображениями.
