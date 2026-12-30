@@ -1,8 +1,20 @@
 <p align="center">
-  <img src="data/icons/hicolor/256x256/apps/io.github.tamikhui.Artwaita.png" alt="Artwaita application icon" width="160">
+  <img src="data/icons/hicolor/512x512/apps/io.github.tamikhui.Artwaita.png" width="112" alt="Artwaita application icon">
 </p>
 
 <h1 align="center">Artwaita</h1>
+
+<p align="center">
+  <strong>Explore the Art Institute of Chicago collection — even offline.</strong>
+</p>
+
+<p align="center">
+  <a href="https://flatpark.org/apps/io.github.tamikhui.Artwaita/"><img src="https://img.shields.io/badge/Get%20it%20on-FlatPark-4a86cf?style=for-the-badge&logo=flatpak&logoColor=white" alt="Get it on FlatPark"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/TamikHui/Artwaita/actions/workflows/tests.yml"><img src="https://github.com/TamikHui/Artwaita/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+</p>
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -10,17 +22,6 @@
   <a href="README.pt-BR.md">Português (Brasil)</a>
 </p>
 
-<p align="center">
-  <img src="data/icons/hicolor/256x256/apps/io.github.tamikhui.Artwaita.png" alt="Artwaita application icon" width="160">
-</p>
-
-<h1 align="center">Artwaita</h1>
-
-<p align="center">
-  <a href="README.md">🇬🇧 English</a> ·
-  <a href="README.ru.md">🇷🇺 Русский</a> ·
-  <a href="README.pt-BR.md">🇧🇷 Português (Brasil)</a>
-</p>
 
 A native GNOME gallery of the whole collection of the Art Institute of Chicago (over 100,000 works with images).
 Built with GTK 4, libadwaita and Python (PyGObject), packaged as a Flatpak.
