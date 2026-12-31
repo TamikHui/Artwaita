@@ -29,9 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view catalog-snapshot >/dev/null 2>&1; then
-            gh release create catalog-snapshot \
-              --title "Catalog snapshot" --latest=false \
+          if ! gh release view catalog-snapshot --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create catalog-snapshot --repo "$GITHUB_REPOSITORY" \\
+              --title "Catalog snapshot" --latest=false \\
               --notes "The catalog as the app downloads it. Rebuilt by the snapshot workflow; not a release of the app. Data: Art Institute of Chicago, The Cleveland Museum of Art, The Metropolitan Museum of Art, Rijksmuseum."
           fi
 
@@ -107,8 +107,8 @@ jobs:
           gh release upload catalog-snapshot "out/$MANIFEST" --clobber
           # Old data files of this museum go, but not the one that the replaced manifest named, nor anything younger
           # than three days: an app that read the old manifest a moment ago is on its way to that file (see the tool).
-          gh release view catalog-snapshot --json assets \
-            | python3 tools/prune_snapshot_assets.py --new "out/$MANIFEST" --before "before/$MANIFEST" \
+          gh release view catalog-snapshot --json assets \\
+            | python3 tools/prune_snapshot_assets.py --new "out/$MANIFEST" --before "before/$MANIFEST" \\
             | while read -r old; do gh release delete-asset catalog-snapshot "$old" --yes || true; done
 
       # The app cannot use a broken snapshot (for the AIC it falls back to the API, silently: about 1,300 requests for
